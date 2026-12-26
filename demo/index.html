@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mamdani Bulanık Mantık — Şarap Kalitesi Etkileşimli Demo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #8B1E3F;
+      border: 2px solid var(--card);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #8B1E3F;
+      border: 2px solid var(--card);
+      cursor: pointer;
+    }
+    .wine-accent { color: #8B1E3F; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] font-medium">
+          UCI Wine Quality Dataset · 30 Uzman Kuralı · Mamdani MIN–MAX &amp; COG
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight mt-1">
+          Mamdani Bulanık Mantık ile Şarap Kalitesi Değerlendirmesi
+        </h1>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button data-preset="dusuk" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Düşük Örnek
+        </button>
+        <button data-preset="orta" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Orta Örnek
+        </button>
+        <button data-preset="iyi" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          İyi Örnek
+        </button>
+        <button data-preset="cok_iyi" class="preset-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          Çok İyi Örnek
+        </button>
+        <button id="btn-uci-sample" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition cursor-pointer font-medium">
+          Rastgele UCI Şarabı
+        </button>
+      </div>
+    </header>
+
+    <!-- UCI Sample Banner (shown when real UCI sample selected) -->
+    <div id="uci-banner" class="hidden px-3.5 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs flex flex-wrap items-center justify-between gap-2">
+      <span id="uci-banner-text" class="text-[var(--foreground)]"></span>
+      <span id="uci-banner-diff" class="font-mono font-medium"></span>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left: Inputs & Fuzzification (5 cols) -->
+      <section class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold tracking-tight">1. Fizikokimyasal Girdiler &amp; Bulanıklaştırma</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">μ ∈ [0, 1]</span>
+        </div>
+
+        <!-- Alcohol -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex justify-between items-baseline text-xs">
+            <label for="sl-alcohol" class="font-medium">Alkol Oranı (% hacim)</label>
+            <span id="val-alcohol" class="font-mono text-sm font-semibold tabular-nums">10.90 %</span>
+          </div>
+          <input id="sl-alcohol" type="range" min="8.0" max="15.0" step="0.05" value="10.90" class="w-full" />
+          <div id="mu-alcohol" class="grid grid-cols-3 gap-1.5 text-xs pt-0.5"></div>
+        </div>
+
+        <!-- Volatile Acidity -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex justify-between items-baseline text-xs">
+            <label for="sl-va" class="font-medium">Uçucu Asitlik (g/dm³)</label>
+            <span id="val-va" class="font-mono text-sm font-semibold tabular-nums">0.25 g/dm³</span>
+          </div>
+          <input id="sl-va" type="range" min="0.08" max="1.60" step="0.01" value="0.25" class="w-full" />
+          <div id="mu-va" class="grid grid-cols-3 gap-1.5 text-xs pt-0.5"></div>
+        </div>
+
+        <!-- pH -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex justify-between items-baseline text-xs">
+            <label for="sl-ph" class="font-medium">pH Değeri</label>
+            <span id="val-ph" class="font-mono text-sm font-semibold tabular-nums">3.18</span>
+          </div>
+          <input id="sl-ph" type="range" min="2.70" max="4.05" step="0.01" value="3.18" class="w-full" />
+          <div id="mu-ph" class="grid grid-cols-3 gap-1.5 text-xs pt-0.5"></div>
+        </div>
+
+        <!-- Density -->
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex justify-between items-baseline text-xs">
+            <label for="sl-density" class="font-medium">Yoğunluk (g/cm³)</label>
+            <span id="val-density" class="font-mono text-sm font-semibold tabular-nums">0.9924 g/cm³</span>
+          </div>
+          <input id="sl-density" type="range" min="0.9870" max="1.0050" step="0.0001" value="0.9924" class="w-full" />
+          <div id="mu-density" class="grid grid-cols-3 gap-1.5 text-xs pt-0.5"></div>
+        </div>
+
+        <!-- Mini Input MF Graphs -->
+        <div class="pt-3 border-t border-[var(--border)]">
+          <div class="text-xs font-medium text-[var(--muted-foreground)] mb-2">Girdi Üyelik Fonksiyonları (Canlı İmleç)</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <canvas id="cv-alcohol" width="220" height="82" class="w-full rounded border border-[var(--border)]"></canvas>
+            <canvas id="cv-va" width="220" height="82" class="w-full rounded border border-[var(--border)]"></canvas>
+            <canvas id="cv-ph" width="220" height="82" class="w-full rounded border border-[var(--border)]"></canvas>
+            <canvas id="cv-density" width="220" height="82" class="w-full rounded border border-[var(--border)]"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Score, Defuzzification Plot & Fired Rules (7 cols) -->
+      <section class="lg:col-span-7 space-y-5">
+
+        <!-- Score Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)] font-medium">3. Durulaştırılmış Kalite Puanı (Ağırlık Merkezi / COG)</div>
+              <div class="flex items-baseline gap-3 mt-1">
+                <span id="out-score" class="text-4xl font-bold font-mono tabular-nums tracking-tight">6.80</span>
+                <span class="text-sm text-[var(--muted-foreground)]">/ 10</span>
+                <span id="out-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">İyi</span>
+              </div>
+              <p id="out-summary" class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="flex sm:flex-col gap-3 sm:gap-1.5 text-xs sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-[var(--border)] shrink-0">
+              <div>
+                <span class="text-[var(--muted-foreground)]">Tetiklenen Kural: </span>
+                <span id="out-rule-count" class="font-mono font-semibold tabular-nums">0 / 30</span>
+              </div>
+              <div>
+                <span class="text-[var(--muted-foreground)]">Çıkarım: </span>
+                <span class="font-mono">Mamdani MIN–MAX</span>
+              </div>
+              <div>
+                <span class="text-[var(--muted-foreground)]">Durulaştırma: </span>
+                <span class="font-mono">Centroid (401 nokta)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Scale -->
+          <div class="mt-4">
+            <div class="h-2.5 w-full rounded-full bg-[var(--border)] overflow-hidden relative">
+              <div id="score-bar" class="h-full rounded-full transition-all duration-150" style="width: 68%; background: #2D6A4F;"></div>
+            </div>
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)] mt-1 font-mono">
+              <span>0 · Düşük</span>
+              <span>4.75 · Orta</span>
+              <span>6.25 · İyi</span>
+              <span>7.50 · Çok İyi</span>
+              <span>10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Defuzzification Canvas -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-sm font-semibold tracking-tight">2. Mamdani Birleştirme (MAX) ve Durulaştırma Eğrisi</h2>
+            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm" style="background: rgba(139,30,63,0.45);"></span>Birleşik Alan</span>
+              <span class="flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-[var(--foreground)]"></span>COG (y*)</span>
+            </div>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <canvas id="cv-output" width="660" height="220" class="w-full rounded border border-[var(--border)]"></canvas>
+          </div>
+        </div>
+
+        <!-- Active Fired Rules Table -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold tracking-tight">Tetiklenen EĞER–İSE (IF–THEN) Kuralları</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Tetiklenme gücü α = min(μ)</span>
+          </div>
+          <div id="rules-list" class="space-y-2"></div>
+        </div>
+
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // Exact Port of src/mamdani_fis.py (100% identical math & parameters)
+    // =========================================================================
+    function trimf(x, a, b, c) {
+      let left = b > a ? (x - a) / (b - a) : (x === b ? 1 : 0);
+      let right = c > b ? (c - x) / (c - b) : (x === b ? 1 : 0);
+      return Math.max(0, Math.min(1, Math.min(left, right)));
+    }
+
+    function trapmf(x, a, b, c, d) {
+      let left = b > a ? (x - a) / (b - a) : (x >= b ? 1 : 0);
+      let right = d > c ? (d - x) / (d - c) : (x <= c ? 1 : 0);
+      return Math.max(0, Math.min(1, Math.min(left, 1, right)));
+    }
+
+    function evalMF(x, spec) {
+      return spec.type === "tri"
+        ? trimf(x, spec.p[0], spec.p[1], spec.p[2])
+        : trapmf(x, spec.p[0], spec.p[1], spec.p[2], spec.p[3]);
+    }
+
+    const INPUT_SPECS = {
+      alcohol: {
+        label: "Alkol (%)",
+        min: 8.0, max: 15.0,
+        sets: {
+          dusuk:  { type: "trap", p: [8.0, 8.0, 9.4, 10.4], label: "Düşük",  color: "#9E2A2B" },
+          orta:   { type: "tri",  p: [9.6, 10.6, 11.7],     label: "Orta",   color: "#C0852B" },
+          yuksek: { type: "trap", p: [11.0, 12.2, 15.0, 15.0], label: "Yüksek", color: "#2D6A4F" },
+        },
+      },
+      volatile_acidity: {
+        label: "Uçucu Asitlik",
+        min: 0.08, max: 1.60,
+        sets: {
+          dusuk:  { type: "trap", p: [0.08, 0.08, 0.25, 0.42], label: "Düşük",  color: "#2D6A4F" },
+          orta:   { type: "tri",  p: [0.30, 0.52, 0.78],       label: "Orta",   color: "#C0852B" },
+          yuksek: { type: "trap", p: [0.68, 0.88, 1.60, 1.60], label: "Yüksek", color: "#9E2A2B" },
+        },
+      },
+      pH: {
+        label: "pH Değeri",
+        min: 2.70, max: 4.05,
+        sets: {
+          dusuk:  { type: "trap", p: [2.70, 2.70, 2.98, 3.15], label: "Düşük",  color: "#9E2A2B" },
+          orta:   { type: "tri",  p: [3.05, 3.22, 3.40],       label: "Orta",   color: "#2D6A4F" },
+          yuksek: { type: "trap", p: [3.30, 3.48, 4.05, 4.05], label: "Yüksek", color: "#C0852B" },
+        },
+      },
+      density: {
+        label: "Yoğunluk",
+        min: 0.987, max: 1.005,
+        sets: {
+          dusuk:  { type: "trap", p: [0.987, 0.987, 0.9916, 0.9942], label: "Düşük",  color: "#2D6A4F" },
+          orta:   { type: "tri",  p: [0.9924, 0.9955, 0.9988],       label: "Orta",   color: "#C0852B" },
+          yuksek: { type: "trap", p: [0.9975, 0.9996, 1.005, 1.005], label: "Yüksek", color: "#9E2A2B" },
+        },
+      },
+    };
+
+    const OUTPUT_SETS = {
+      dusuk:   { type: "tri",  p: [2.5, 4.0, 5.2],       label: "Düşük",   color: "#9E2A2B" },
+      orta:    { type: "tri",  p: [4.6, 5.6, 6.5],       label: "Orta",    color: "#C0852B" },
+      iyi:     { type: "tri",  p: [5.9, 6.8, 7.7],       label: "İyi",     color: "#2D6A4F" },
+      cok_iyi: { type: "trap", p: [7.2, 8.0, 9.0, 10.0], label: "Çok İyi", color: "#1D4E89" },
+    };
+
+    const RULES = [
+      ["K01", { alcohol: "yuksek", volatile_acidity: "dusuk",  density: "dusuk"  }, "cok_iyi", "Yüksek alkol, düşük uçucu asitlik ve hafif gövde en yüksek kaliteyi üretir."],
+      ["K02", { alcohol: "yuksek", volatile_acidity: "dusuk",  density: "orta"   }, "iyi",     "Yüksek alkol ve düşük uçucu asitlik dengeli yoğunlukla iyi kalite sağlar."],
+      ["K03", { alcohol: "yuksek", volatile_acidity: "dusuk",  density: "yuksek" }, "iyi",     "Yüksek alkol ve temiz asitlik, yüksek yoğunluğa rağmen iyi kalite oluşturur."],
+      ["K04", { alcohol: "yuksek", volatile_acidity: "orta",   density: "dusuk"  }, "iyi",     "Yüksek alkol ve düşük yoğunluk orta düzey uçucu asitliği telafi eder."],
+      ["K05", { alcohol: "yuksek", volatile_acidity: "orta",   density: "orta"   }, "iyi",     "Yüksek alkol ve dengeli yoğunluk orta asitlikle iyi kalite verir."],
+      ["K06", { alcohol: "yuksek", volatile_acidity: "orta",   density: "yuksek" }, "orta",    "Yüksek yoğunluk ve orta uçucu asitlik yüksek alkolü dengeleyerek orta kalite verir."],
+      ["K07", { alcohol: "yuksek", volatile_acidity: "yuksek", density: "dusuk"  }, "orta",    "Yüksek uçucu asitlik yüksek alkole rağmen kaliteyi orta seviyeye çeker."],
+      ["K08", { alcohol: "yuksek", volatile_acidity: "yuksek", density: "orta"   }, "orta",    "Aşırı uçucu asitlik aromatik dengeyi zayıflatarak kaliteyi ortaya sınırlar."],
+      ["K09", { alcohol: "yuksek", volatile_acidity: "yuksek", density: "yuksek" }, "dusuk",   "Yüksek uçucu asitlik ve ağır yoğunluk birleştiğinde kalite düşük olur."],
+      ["K10", { alcohol: "orta",   volatile_acidity: "dusuk",  density: "dusuk"  }, "iyi",     "Dengeli alkol, düşük uçucu asitlik ve hafif gövde iyi kalite üretir."],
+      ["K11", { alcohol: "orta",   volatile_acidity: "dusuk",  density: "orta"   }, "orta",    "Orta alkol, düşük uçucu asitlik ve orta yoğunluk standart-üst orta kalite verir."],
+      ["K12", { alcohol: "orta",   volatile_acidity: "dusuk",  density: "yuksek" }, "orta",    "Yüksek yoğunluk orta alkollü şarabın tazeliğini sınırlayarak orta kalite verir."],
+      ["K13", { alcohol: "orta",   volatile_acidity: "orta",   density: "dusuk"  }, "orta",    "Orta alkol ve orta uçucu asitlik klasik orta kalite profilidir."],
+      ["K14", { alcohol: "orta",   volatile_acidity: "orta",   density: "orta"   }, "orta",    "Tüm temel kimyasal parametreler orta düzeyde olduğundan kalite ortadır."],
+      ["K15", { alcohol: "orta",   volatile_acidity: "orta",   density: "yuksek" }, "orta",    "Orta alkol, orta asitlik ve yüksek yoğunluk orta kalite üretir."],
+      ["K16", { alcohol: "orta",   volatile_acidity: "yuksek", density: "dusuk"  }, "dusuk",   "Yüksek uçucu asitlik orta alkollü şarapta kusurlu ekşilik oluşturur."],
+      ["K17", { alcohol: "orta",   volatile_acidity: "yuksek", density: "orta"   }, "dusuk",   "Yüksek uçucu asitlik duyusal beğeniyi belirgin biçimde düşürür."],
+      ["K18", { alcohol: "orta",   volatile_acidity: "yuksek", density: "yuksek" }, "dusuk",   "Yüksek uçucu asitlik ve yüksek yoğunluk düşük kaliteye yol açar."],
+      ["K19", { alcohol: "dusuk",  volatile_acidity: "dusuk",  density: "dusuk"  }, "orta",    "Düşük alkole karşın temiz asitlik ve hafif yapı orta kaliteyi korur."],
+      ["K20", { alcohol: "dusuk",  volatile_acidity: "dusuk",  density: "orta"   }, "orta",    "Düşük alkol fakat düşük uçucu asitlik kabul edilebilir orta kalite verir."],
+      ["K21", { alcohol: "dusuk",  volatile_acidity: "dusuk",  density: "yuksek" }, "orta",    "Düşük alkol ve yüksek yoğunluk düşük asitlikle orta düzeyde kalır."],
+      ["K22", { alcohol: "dusuk",  volatile_acidity: "orta",   density: "dusuk"  }, "orta",    "Düşük alkol ve orta asitlik hafif gövdeyle orta kalite oluşturur."],
+      ["K23", { alcohol: "dusuk",  volatile_acidity: "orta",   density: "orta"   }, "orta",    "Düşük alkol ve orta asitlik ortalama şarap profili verir."],
+      ["K24", { alcohol: "dusuk",  volatile_acidity: "orta",   density: "yuksek" }, "orta",    "Düşük alkol ve yüksek yoğunluk orta asitlikle orta-alt kalite verir."],
+      ["K25", { alcohol: "dusuk",  volatile_acidity: "yuksek", density: "dusuk"  }, "dusuk",   "Düşük alkol ve yüksek uçucu asitlik zayıf ve ekşi profil oluşturur."],
+      ["K26", { alcohol: "dusuk",  volatile_acidity: "yuksek", density: "orta"   }, "dusuk",   "Düşük alkol ve yüksek uçucu asitlik belirgin kalite kaybına neden olur."],
+      ["K27", { alcohol: "dusuk",  volatile_acidity: "yuksek", density: "yuksek" }, "dusuk",   "En olumsuz kimyasal kombinasyon en düşük kalite puanını verir."],
+      ["K28", { alcohol: "yuksek", volatile_acidity: "dusuk",  pH: "orta"        }, "cok_iyi", "İdeal pH (3,1–3,35) yüksek alkol ve düşük uçucu asitlikle çok iyi kaliteyi pekiştirir."],
+      ["K29", { alcohol: "orta",   volatile_acidity: "dusuk",  pH: "orta"        }, "iyi",     "Dengeli pH ve düşük uçucu asitlik orta alkollü şarabı iyi sınıfa taşır."],
+      ["K30", { alcohol: "dusuk",  volatile_acidity: "yuksek", pH: "yuksek"      }, "dusuk",   "Yüksek pH (düşük asit kararlılığı) ve yüksek uçucu asitlik bozulma riskini artırır."],
+    ];
+
+    const PRESETS = {
+      dusuk:   { alcohol: 9.1,  va: 0.92, ph: 3.55, density: 0.9994 },
+      orta:    { alcohol: 10.1, va: 0.50, ph: 3.28, density: 0.9958 },
+      iyi:     { alcohol: 10.9, va: 0.25, ph: 3.18, density: 0.9924 },
+      cok_iyi: { alcohol: 12.9, va: 0.20, ph: 3.22, density: 0.9908 },
+    };
+
+    // Real representative records directly from UCI Wine Quality CSV files
+    const REAL_UCI_SAMPLES = [
+      { id: "Kırmızı #459", type: "Kırmızı", alcohol: 9.0,  va: 1.02, ph: 3.40, density: 0.9980, actual: 3 },
+      { id: "Kırmızı #18",  type: "Kırmızı", alcohol: 9.0,  va: 0.59, ph: 3.38, density: 0.9974, actual: 4 },
+      { id: "Kırmızı #1",   type: "Kırmızı", alcohol: 9.4,  va: 0.70, ph: 3.51, density: 0.9978, actual: 5 },
+      { id: "Kırmızı #16",  type: "Kırmızı", alcohol: 10.5, va: 0.28, ph: 3.30, density: 0.9969, actual: 6 },
+      { id: "Kırmızı #8",   type: "Kırmızı", alcohol: 10.0, va: 0.65, ph: 3.39, density: 0.9946, actual: 7 },
+      { id: "Kırmızı #268", type: "Kırmızı", alcohol: 12.8, va: 0.35, ph: 3.23, density: 0.9973, actual: 8 },
+      { id: "Beyaz #254",   type: "Beyaz",   alcohol: 9.5,  va: 0.64, ph: 3.12, density: 0.9964, actual: 4 },
+      { id: "Beyaz #11",    type: "Beyaz",   alcohol: 9.7,  va: 0.27, ph: 2.99, density: 0.9958, actual: 5 },
+      { id: "Beyaz #1",     type: "Beyaz",   alcohol: 8.8,  va: 0.27, ph: 3.00, density: 1.0010, actual: 6 },
+      { id: "Beyaz #14",    type: "Beyaz",   alcohol: 12.4, va: 0.16, ph: 3.54, density: 0.9912, actual: 7 },
+      { id: "Beyaz #18",    type: "Beyaz",   alcohol: 12.8, va: 0.26, ph: 3.33, density: 0.9892, actual: 8 },
+      { id: "Beyaz #775",   type: "Beyaz",   alcohol: 12.7, va: 0.27, ph: 3.28, density: 0.9903, actual: 9 },
+    ];
+
+    const N_GRID = 401;
+    const Y_GRID = Array.from({ length: N_GRID }, (_, i) => (10.0 * i) / (N_GRID - 1));
+    const OUT_MFS = {};
+    for (const [k, spec] of Object.entries(OUTPUT_SETS)) {
+      OUT_MFS[k] = Y_GRID.map(y => evalMF(y, spec));
+    }
+
+    const VAR_LABELS = { alcohol: "Alkol", volatile_acidity: "UA", pH: "pH", density: "Yoğ." };
+    const TERM_LABELS = { dusuk: "Düşük", orta: "Orta", yuksek: "Yüksek", iyi: "İyi", cok_iyi: "Çok İyi" };
+
+    function evaluateFIS(alcohol, va, ph, density) {
+      const inputs = { alcohol, volatile_acidity: va, pH: ph, density };
+      const mu = {};
+      for (const [v, val] of Object.entries(inputs)) {
+        mu[v] = {};
+        for (const [term, spec] of Object.entries(INPUT_SPECS[v].sets)) {
+          mu[v][term] = evalMF(val, spec);
+        }
+      }
+
+      const agg = new Float64Array(N_GRID);
+      const fired = [];
+      for (const [rid, conds, cons, rationale] of RULES) {
+        let strength = 1.0;
+        for (const [v, term] of Object.entries(conds)) {
+          strength = Math.min(strength, mu[v][term]);
+        }
+        if (strength > 1e-6) {
+          const mfArr = OUT_MFS[cons];
+          for (let i = 0; i < N_GRID; i++) {
+            const c = Math.min(strength, mfArr[i]);
+            if (c > agg[i]) agg[i] = c;
+          }
+          fired.push({ rid, conds, cons, rationale, strength });
+        }
+      }
+
+      // Trapezoidal centroid (matching np.trapezoid)
+      const dy = 10.0 / (N_GRID - 1);
+      let num = 0, den = 0;
+      for (let i = 0; i < N_GRID - 1; i++) {
+        const a0 = agg[i], a1 = agg[i + 1];
+        const y0 = Y_GRID[i], y1 = Y_GRID[i + 1];
+        den += 0.5 * (a0 + a1) * dy;
+        num += 0.5 * (y0 * a0 + y1 * a1) * dy;
+      }
+      const score = den > 1e-12 ? num / den : 5.5;
+      fired.sort((a, b) => b.strength - a.strength);
+      return { score, mu, agg, fired };
+    }
+
+    function getClassInfo(score) {
+      if (score < 4.75) return { label: "Düşük",   color: "#9E2A2B", desc: "Yüksek uçucu asitlik veya dengesiz kimyasal yapı nedeniyle düşük duyusal kalite." };
+      if (score < 6.25) return { label: "Orta",    color: "#C0852B", desc: "Standart sofra şarabı profili; temel parametreler ortalama bandında." };
+      if (score < 7.50) return { label: "İyi",     color: "#2D6A4F", desc: "Dengeli alkol, temiz asitlik ve hafif gövde ile yüksek beğeni potansiyeli." };
+      return             { label: "Çok İyi", color: "#1D4E89", desc: "Üst düzey alkol, çok düşük uçucu asitlik ve ideal denge ile rezerv kalitesi." };
+    }
+
+    // Theme-aware colors for Canvas
+    function themeColors() {
+      const style = getComputedStyle(document.documentElement);
+      const fg = style.getPropertyValue("--foreground").trim() || "#1f2937";
+      const muted = style.getPropertyValue("--muted-foreground").trim() || "#6b7280";
+      const border = style.getPropertyValue("--border").trim() || "#e5e7eb";
+      const card = style.getPropertyValue("--card").trim() || "#ffffff";
+      return { fg, muted, border, card };
+    }
+
+    function drawInputMF(canvasId, varKey, currentVal) {
+      const cv = document.getElementById(canvasId);
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      const spec = INPUT_SPECS[varKey];
+      const tc = themeColors();
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = tc.card;
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 8, padR = 8, padT = 18, padB = 14;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const toX = v => padL + ((v - spec.min) / (spec.max - spec.min)) * pw;
+      const toY = u => padT + (1 - u) * ph;
+
+      // Title
+      ctx.fillStyle = tc.muted;
+      ctx.font = "600 10px sans-serif";
+      ctx.fillText(spec.label, padL, 12);
+
+      // Baseline
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(W - padR, toY(0));
+      ctx.stroke();
+
+      // Curves
+      for (const s of Object.values(spec.sets)) {
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const xv = spec.min + (spec.max - spec.min) * (i / 80);
+          const yv = evalMF(xv, s);
+          const cx = toX(xv), cy = toY(yv);
+          if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+        }
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Vertical cursor line
+      const vx = toX(currentVal);
+      ctx.strokeStyle = tc.fg;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath();
+      ctx.moveTo(vx, padT - 2);
+      ctx.lineTo(vx, toY(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Dots at intersections
+      for (const s of Object.values(spec.sets)) {
+        const u = evalMF(currentVal, s);
+        if (u > 0.01) {
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(vx, toY(u), 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Min/Max labels
+      ctx.fillStyle = tc.muted;
+      ctx.font = "10px monospace";
+      ctx.fillText(spec.min.toString(), padL, H - 3);
+      const maxStr = spec.max.toString();
+      ctx.fillText(maxStr, W - padR - ctx.measureText(maxStr).width, H - 3);
+    }
+
+    function drawOutputPlot(agg, score, clsInfo) {
+      const cv = document.getElementById("cv-output");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      const tc = themeColors();
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = tc.card;
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 38, padR = 16, padT = 20, padB = 28;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const toX = v => padL + (v / 10.0) * pw;
+      const toY = u => padT + (1 - u) * ph;
+
+      // Grid lines
+      ctx.strokeStyle = tc.border;
+      ctx.lineWidth = 1;
+      for (const u of [0, 0.5, 1.0]) {
+        const y = toY(u);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillStyle = tc.muted;
+        ctx.font = "11px monospace";
+        ctx.fillText(u.toFixed(1), 6, y + 4);
+      }
+      for (let x = 0; x <= 10; x += 1) {
+        const px = toX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, toY(0));
+        ctx.stroke();
+        ctx.fillStyle = tc.muted;
+        ctx.font = "11px monospace";
+        const lbl = x.toString();
+        ctx.fillText(lbl, px - ctx.measureText(lbl).width / 2, H - 9);
+      }
+
+      // Reference output MFs (dashed)
+      for (const [k, spec] of Object.entries(OUTPUT_SETS)) {
+        const arr = OUT_MFS[k];
+        ctx.beginPath();
+        for (let i = 0; i < N_GRID; i++) {
+          const px = toX(Y_GRID[i]), py = toY(arr[i]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = spec.color;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1.0;
+
+        // Label near peak
+        const peakX = spec.type === "tri" ? spec.p[1] : (spec.p[1] + spec.p[2]) / 2;
+        ctx.fillStyle = spec.color;
+        ctx.font = "600 11px sans-serif";
+        const tw = ctx.measureText(spec.label).width;
+        ctx.fillText(spec.label, toX(peakX) - tw / 2, padT - 5);
+      }
+
+      // Shaded aggregated fuzzy area
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(0));
+      for (let i = 0; i < N_GRID; i++) {
+        ctx.lineTo(toX(Y_GRID[i]), toY(agg[i]));
+      }
+      ctx.lineTo(toX(10), toY(0));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(139, 30, 63, 0.28)";
+      ctx.fill();
+      ctx.strokeStyle = "#8B1E3F";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Centroid vertical line
+      const cx = toX(score);
+      ctx.strokeStyle = tc.fg;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT);
+      ctx.lineTo(cx, toY(0));
+      ctx.stroke();
+
+      // Centroid marker & tag
+      ctx.fillStyle = clsInfo.color;
+      ctx.beginPath();
+      ctx.arc(cx, toY(0), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tag = `COG = ${score.toFixed(2)}`;
+      ctx.font = "700 12px monospace";
+      const tw = ctx.measureText(tag).width + 12;
+      const tx = Math.min(Math.max(cx - tw / 2, padL), W - padR - tw);
+      ctx.fillStyle = clsInfo.color;
+      ctx.fillRect(tx, padT + 4, tw, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(tag, tx + 6, padT + 18);
+    }
+
+    function renderMuPills(containerId, muObj, specSets) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = Object.entries(specSets).map(([k, s]) => {
+        const v = muObj[k];
+        const pct = Math.round(v * 100);
+        const active = v > 0.01;
+        return `
+          <div class="px-2 py-1 rounded border border-[var(--border)] ${active ? 'opacity-100' : 'opacity-45'}">
+            <div class="flex justify-between items-center text-xs">
+              <span style="color:${s.color}" class="font-medium">${s.label}</span>
+              <span class="font-mono tabular-nums">${v.toFixed(2)}</span>
+            </div>
+            <div class="h-1 mt-1 rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background:${s.color}"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderFiredRules(fired) {
+      const container = document.getElementById("rules-list");
+      if (!fired.length) {
+        container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">Tetiklenen kural yok.</div>`;
+        return;
+      }
+      container.innerHTML = fired.map(r => {
+        const outSpec = OUTPUT_SETS[r.cons];
+        const condTxt = Object.entries(r.conds)
+          .map(([v, t]) => `<span class="font-medium">${VAR_LABELS[v]}</span>=${TERM_LABELS[t]}`)
+          .join(" <span class='text-[var(--muted-foreground)]'>VE</span> ");
+        const pct = Math.round(r.strength * 100);
+        return `
+          <div class="p-2.5 rounded-lg border border-[var(--border)] text-xs space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)]">${r.rid}</span>
+                <span>EĞER ${condTxt}</span>
+                <span class="text-[var(--muted-foreground)]">→</span>
+                <span class="font-semibold px-2 py-0.5 rounded-full text-white" style="background:${outSpec.color}">${outSpec.label}</span>
+              </div>
+              <span class="font-mono font-semibold tabular-nums">α = ${r.strength.toFixed(2)}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${pct}%; background:${outSpec.color}"></div>
+              </div>
+            </div>
+            <div class="text-[var(--muted-foreground)]">${r.rationale}</div>
+          </div>`;
+      }).join("");
+    }
+
+    let currentUciSample = null;
+
+    function updateAll() {
+      const alc = parseFloat(document.getElementById("sl-alcohol").value);
+      const va  = parseFloat(document.getElementById("sl-va").value);
+      const ph  = parseFloat(document.getElementById("sl-ph").value);
+      const den = parseFloat(document.getElementById("sl-density").value);
+
+      document.getElementById("val-alcohol").textContent = `${alc.toFixed(2)} %`;
+      document.getElementById("val-va").textContent      = `${va.toFixed(2)} g/dm³`;
+      document.getElementById("val-ph").textContent      = `${ph.toFixed(2)}`;
+      document.getElementById("val-density").textContent = `${den.toFixed(4)} g/cm³`;
+
+      const { score, mu, agg, fired } = evaluateFIS(alc, va, ph, den);
+      const clsInfo = getClassInfo(score);
+
+      document.getElementById("out-score").textContent = score.toFixed(2);
+      const badge = document.getElementById("out-badge");
+      badge.textContent = clsInfo.label;
+      badge.style.background = clsInfo.color;
+      badge.style.color = "#ffffff";
+
+      document.getElementById("out-summary").textContent = clsInfo.desc;
+      document.getElementById("out-rule-count").textContent = `${fired.length} / ${RULES.length}`;
+
+      const bar = document.getElementById("score-bar");
+      bar.style.width = `${Math.min(100, Math.max(0, score * 10))}%`;
+      bar.style.background = clsInfo.color;
+
+      renderMuPills("mu-alcohol", mu.alcohol, INPUT_SPECS.alcohol.sets);
+      renderMuPills("mu-va",      mu.volatile_acidity, INPUT_SPECS.volatile_acidity.sets);
+      renderMuPills("mu-ph",      mu.pH, INPUT_SPECS.pH.sets);
+      renderMuPills("mu-density", mu.density, INPUT_SPECS.density.sets);
+
+      drawInputMF("cv-alcohol", "alcohol", alc);
+      drawInputMF("cv-va",      "volatile_acidity", va);
+      drawInputMF("cv-ph",      "pH", ph);
+      drawInputMF("cv-density", "density", den);
+      drawOutputPlot(agg, score, clsInfo);
+      renderFiredRules(fired);
+
+      const banner = document.getElementById("uci-banner");
+      if (currentUciSample) {
+        const diff = Math.abs(score - currentUciSample.actual);
+        banner.classList.remove("hidden");
+        document.getElementById("uci-banner-text").textContent =
+          `UCI Gerçek Veri Örneği (${currentUciSample.id} — ${currentUciSample.type} Şarap) · Uzman Gerçek Puanı: ${currentUciSample.actual}/10`;
+        document.getElementById("uci-banner-diff").textContent =
+          `Mamdani: ${score.toFixed(2)} (Mutlak Hata: ${diff.toFixed(2)})`;
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function setSliders(obj, uciObj = null) {
+      currentUciSample = uciObj;
+      document.getElementById("sl-alcohol").value = obj.alcohol;
+      document.getElementById("sl-va").value      = obj.va;
+      document.getElementById("sl-ph").value      = obj.ph;
+      document.getElementById("sl-density").value = obj.density;
+      updateAll();
+    }
+
+    ["sl-alcohol", "sl-va", "sl-ph", "sl-density"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        currentUciSample = null;
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setSliders(PRESETS[btn.dataset.preset], null);
+      });
+    });
+
+    let uciIdx = 0;
+    document.getElementById("btn-uci-sample").addEventListener("click", () => {
+      const sample = REAL_UCI_SAMPLES[uciIdx % REAL_UCI_SAMPLES.length];
+      uciIdx++;
+      setSliders(sample, sample);
+    });
+
+    window.addEventListener("themechange", updateAll);
+    updateAll();
+  </script>
+</body>
+</html>

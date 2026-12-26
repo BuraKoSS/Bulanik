@@ -1,0 +1,298 @@
+{
+  "red": {
+    "subset": "red",
+    "n": 1599,
+    "mae": 0.711,
+    "rmse": 0.8733,
+    "pearson_r": 0.4841,
+    "tol_05_pct": 36.84,
+    "tol_10_pct": 78.3,
+    "tol_15_pct": 91.18,
+    "class_4_acc_pct": 68.86,
+    "pred_min": 3.867,
+    "pred_max": 8.573,
+    "pred_mean": 5.716,
+    "actual_mean": 5.636,
+    "by_actual_quality": {
+      "3": {
+        "count": 10,
+        "pred_mean": 4.409,
+        "pred_std": 0.758
+      },
+      "4": {
+        "count": 53,
+        "pred_mean": 5.067,
+        "pred_std": 0.995
+      },
+      "5": {
+        "count": 681,
+        "pred_mean": 5.366,
+        "pred_std": 0.636
+      },
+      "6": {
+        "count": 638,
+        "pred_mean": 5.856,
+        "pred_std": 0.85
+      },
+      "7": {
+        "count": 199,
+        "pred_mean": 6.608,
+        "pred_std": 0.928
+      },
+      "8": {
+        "count": 18,
+        "pred_mean": 6.754,
+        "pred_std": 0.757
+      }
+    },
+    "rule_coverage_pct": 100.0
+  },
+  "white": {
+    "subset": "white",
+    "n": 4898,
+    "mae": 0.9776,
+    "rmse": 1.2521,
+    "pearson_r": 0.4148,
+    "tol_05_pct": 31.42,
+    "tol_10_pct": 63.03,
+    "tol_15_pct": 76.89,
+    "class_4_acc_pct": 55.06,
+    "pred_min": 3.873,
+    "pred_max": 8.573,
+    "pred_mean": 6.508,
+    "actual_mean": 5.878,
+    "by_actual_quality": {
+      "3": {
+        "count": 20,
+        "pred_mean": 6.228,
+        "pred_std": 0.977
+      },
+      "4": {
+        "count": 163,
+        "pred_mean": 6.026,
+        "pred_std": 0.886
+      },
+      "5": {
+        "count": 1457,
+        "pred_mean": 5.938,
+        "pred_std": 0.697
+      },
+      "6": {
+        "count": 2198,
+        "pred_mean": 6.567,
+        "pred_std": 1.08
+      },
+      "7": {
+        "count": 880,
+        "pred_mean": 7.213,
+        "pred_std": 1.109
+      },
+      "8": {
+        "count": 175,
+        "pred_mean": 7.408,
+        "pred_std": 1.066
+      },
+      "9": {
+        "count": 5,
+        "pred_mean": 7.882,
+        "pred_std": 0.861
+      }
+    },
+    "rule_coverage_pct": 100.0
+  },
+  "combined": {
+    "subset": "combined",
+    "n": 6497,
+    "mae": 0.912,
+    "rmse": 1.1703,
+    "pearson_r": 0.4411,
+    "tol_05_pct": 32.75,
+    "tol_10_pct": 66.78,
+    "tol_15_pct": 80.41,
+    "class_4_acc_pct": 58.46,
+    "pred_min": 3.867,
+    "pred_max": 8.573,
+    "pred_mean": 6.313,
+    "actual_mean": 5.818,
+    "by_actual_quality": {
+      "3": {
+        "count": 30,
+        "pred_mean": 5.622,
+        "pred_std": 1.25
+      },
+      "4": {
+        "count": 216,
+        "pred_mean": 5.79,
+        "pred_std": 1.003
+      },
+      "5": {
+        "count": 2138,
+        "pred_mean": 5.756,
+        "pred_std": 0.729
+      },
+      "6": {
+        "count": 2836,
+        "pred_mean": 6.407,
+        "pred_std": 1.075
+      },
+      "7": {
+        "count": 1079,
+        "pred_mean": 7.101,
+        "pred_std": 1.103
+      },
+      "8": {
+        "count": 193,
+        "pred_mean": 7.347,
+        "pred_std": 1.058
+      },
+      "9": {
+        "count": 5,
+        "pred_mean": 7.882,
+        "pred_std": 0.861
+      }
+    },
+    "rule_coverage_pct": 100.0
+  },
+  "dataset_stats_combined": {
+    "alcohol": {
+      "min": 8.0,
+      "q25": 9.5,
+      "median": 10.3,
+      "mean": 10.4918,
+      "q75": 11.3,
+      "max": 14.9,
+      "std": 1.1927,
+      "corr_quality": 0.4443
+    },
+    "volatile acidity": {
+      "min": 0.08,
+      "q25": 0.23,
+      "median": 0.29,
+      "mean": 0.3397,
+      "q75": 0.4,
+      "max": 1.58,
+      "std": 0.1646,
+      "corr_quality": -0.2657
+    },
+    "pH": {
+      "min": 2.72,
+      "q25": 3.11,
+      "median": 3.21,
+      "mean": 3.2185,
+      "q75": 3.32,
+      "max": 4.01,
+      "std": 0.1608,
+      "corr_quality": 0.0195
+    },
+    "density": {
+      "min": 0.9871,
+      "q25": 0.9923,
+      "median": 0.9949,
+      "mean": 0.9947,
+      "q75": 0.997,
+      "max": 1.039,
+      "std": 0.003,
+      "corr_quality": -0.3059
+    },
+    "quality": {
+      "min": 3.0,
+      "q25": 5.0,
+      "median": 6.0,
+      "mean": 5.8184,
+      "q75": 6.0,
+      "max": 9.0,
+      "std": 0.8733,
+      "corr_quality": 1.0
+    }
+  },
+  "scenarios": [
+    {
+      "label": "Düşük Kalite Örneği (Kusurlu Kırmızı)",
+      "alcohol": 9.1,
+      "volatile_acidity": 0.92,
+      "pH": 3.55,
+      "density": 0.9994,
+      "score": 3.9,
+      "class": "Düşük",
+      "fired_count": 2,
+      "top_rules": [
+        [
+          "K30",
+          1.0,
+          "dusuk"
+        ],
+        [
+          "K27",
+          0.905,
+          "dusuk"
+        ]
+      ]
+    },
+    {
+      "label": "Orta Kalite Örneği (Standart Sofra)",
+      "alcohol": 10.1,
+      "volatile_acidity": 0.5,
+      "pH": 3.28,
+      "density": 0.9958,
+      "score": 5.56,
+      "class": "Orta",
+      "fired_count": 2,
+      "top_rules": [
+        [
+          "K14",
+          0.5,
+          "orta"
+        ],
+        [
+          "K23",
+          0.3,
+          "orta"
+        ]
+      ]
+    },
+    {
+      "label": "İyi Kalite Örneği (Dengeli Beyaz)",
+      "alcohol": 10.9,
+      "volatile_acidity": 0.25,
+      "pH": 3.18,
+      "density": 0.9924,
+      "score": 6.8,
+      "class": "İyi",
+      "fired_count": 2,
+      "top_rules": [
+        [
+          "K29",
+          0.727,
+          "iyi"
+        ],
+        [
+          "K10",
+          0.692,
+          "iyi"
+        ]
+      ]
+    },
+    {
+      "label": "Çok İyi Kalite Örneği (Rezerv Şarap)",
+      "alcohol": 12.9,
+      "volatile_acidity": 0.2,
+      "pH": 3.22,
+      "density": 0.9908,
+      "score": 8.56,
+      "class": "Çok İyi",
+      "fired_count": 2,
+      "top_rules": [
+        [
+          "K01",
+          1.0,
+          "cok_iyi"
+        ],
+        [
+          "K28",
+          1.0,
+          "cok_iyi"
+        ]
+      ]
+    }
+  ]
+}

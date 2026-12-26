@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunum — Mamdani Bulanık Mantık Sistemi ile Şarap Kalitesi Değerlendirmesi</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --wine: #7A1C35;
+      --wine-soft: rgba(122, 28, 53, 0.10);
+      --sage: #2D6A4F;
+      --amber: #B7791F;
+      --navy: #1D4E89;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+    .slide {
+      display: none;
+      animation: fadeSlide 0.24s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .wine-text { color: var(--wine); }
+    .wine-bg { background-color: var(--wine); }
+    .wine-soft-bg { background-color: var(--wine-soft); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col min-h-screen">
+
+  <!-- Top Minimal Progress Bar -->
+  <div class="w-full h-1 bg-[var(--border)]">
+    <div id="progress-bar" class="h-full wine-bg transition-all duration-300" style="width: 9.09%;"></div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-4 pb-2 flex items-center justify-between gap-3 text-xs text-[var(--muted-foreground)]">
+    <div class="truncate font-medium tracking-wide">
+      Mamdani Bulanık Mantık Sistemi · Şarap Kalitesi Değerlendirmesi
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-toc" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+        Slaytlar
+      </button>
+      <button id="btn-fs" class="hidden sm:inline-block px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer">
+        Tam Ekran
+      </button>
+      <span id="slide-counter" class="font-mono tabular-nums font-semibold text-[var(--foreground)] pl-1">01 / 11</span>
+    </div>
+  </header>
+
+  <!-- Slide Overview Drawer -->
+  <div id="toc-drawer" class="hidden fixed inset-0 z-50 bg-black/40 flex justify-end">
+    <div class="w-80 max-w-[85vw] h-full bg-[var(--card)] border-l border-[var(--border)] p-5 overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+        <span class="text-sm font-semibold">Slayt Listesi</span>
+        <button id="btn-toc-close" class="text-xs px-2 py-1 rounded border border-[var(--border)] cursor-pointer">Kapat</button>
+      </div>
+      <div id="toc-list" class="space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Slide Stage -->
+  <main class="flex-1 flex items-center justify-center px-4 sm:px-8 py-4">
+    <div class="w-full max-w-5xl bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-sm min-h-[520px] sm:min-h-[560px] p-6 sm:p-12 flex flex-col justify-center">
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 1: KAPAK                                                  -->
+      <!-- =============================================================== -->
+      <section class="slide active flex-col justify-between min-h-[440px]" data-title="Kapak">
+        <div class="flex items-center justify-between text-xs uppercase tracking-widest text-[var(--muted-foreground)]">
+          <span>Gazi Üniversitesi · Proje Sunumu</span>
+          <span>Aralık 2026</span>
+        </div>
+
+        <div class="my-auto py-8 max-w-3xl space-y-5">
+          <div class="w-12 h-1 wine-bg rounded-full"></div>
+          <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
+            Mamdani Bulanık Mantık Sistemi ile Şarap Kalitesi Değerlendirmesi
+          </h1>
+          <p class="text-base sm:text-lg text-[var(--muted-foreground)] leading-relaxed max-w-2xl">
+            Fizikokimyasal laboratuvar ölçümlerinden açıklanabilir EĞER–İSE kuralları ve ağırlık merkezi durulaştırmasıyla sayısal kalite tahmini.
+          </p>
+        </div>
+
+        <div class="pt-5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
+          <div>
+            <span class="font-medium text-[var(--foreground)]">Veri Seti:</span> UCI Machine Learning Repository — Wine Quality (n = 6.497)
+          </div>
+          <div>
+            <span class="font-medium text-[var(--foreground)]">Yöntem:</span> Mamdani MIN–MAX · 30 Kural · Centroid (COG)
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 2: PROBLEM VE MOTİVASYON                                  -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-8" data-title="Problem ve Motivasyon">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">01 · Problem Tanımı</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Neden Bulanık Mantık ile Kalite Değerlendirmesi?</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div class="p-5 rounded-xl border border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">Geleneksel Yöntem</div>
+            <h3 class="text-base font-semibold">Duyusal Tadım Analizi</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Uzman tadımcılara (sommelier) dayanır. Öznel, zaman alıcı ve yüksek maliyetlidir; değerlendiriciler arasında tutarsızlık oluşabilir.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl border border-[var(--border)] space-y-2.5">
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">Klasik Yazılım / ML</div>
+            <h3 class="text-base font-semibold">Keskin Eşikler &amp; Kara Kutu</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Klasik eşikler sınırda yapay sıçrama üretir. Karmaşık ML modelleri ise yüksek doğruluk sunsa da üreticiye kararın nedenini açıklayamaz.
+            </p>
+          </div>
+          <div class="p-5 rounded-xl border border-[var(--border)] wine-soft-bg space-y-2.5">
+            <div class="text-xs font-mono wine-text font-semibold">Önerilen Çözüm</div>
+            <h3 class="text-base font-semibold">Mamdani Bulanık Sistemi</h3>
+            <p class="text-xs text-[var(--foreground)] leading-relaxed opacity-90">
+              Nesnel kimyasal ölçümleri insan dilindeki kavramlara (Düşük, Orta, Yüksek) dönüştürerek şeffaf ve kesintisiz kalite puanı üretir.
+            </p>
+          </div>
+        </div>
+
+        <div class="text-xs text-[var(--muted-foreground)] border-l-2 pl-4" style="border-color: var(--wine);">
+          Amaç: Şarabın alkol, uçucu asitlik, pH ve yoğunluk değerlerinden hem <strong>sayısal puan (0–10)</strong> hem de <strong>açıklanabilir dilsel sınıf</strong> üretmek.
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 3: VERİ SETİ ANALİZİ                                      -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-7" data-title="UCI Veri Seti Analizi">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">02 · Veri Seti</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">UCI Wine Quality Dataset (Cortez vd., 2009)</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+          <div class="sm:col-span-5 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-4 rounded-xl border border-[var(--border)]">
+                <div class="text-2xl font-bold font-mono tabular-nums">6.497</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Toplam Örnek</div>
+              </div>
+              <div class="p-4 rounded-xl border border-[var(--border)]">
+                <div class="text-2xl font-bold font-mono tabular-nums">1.599 / 4.898</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Kırmızı / Beyaz</div>
+              </div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Portekiz’in kuzeyindeki <em>Vinho Verde</em> şaraplarına ait 11 fizikokimyasal test sonucu ve en az 3 uzmanın medyan duyusal kalite puanı (gözlenen aralık 3–9, eksik veri yok).
+            </p>
+            <div class="text-xs space-y-1 pt-1">
+              <div><strong class="text-[var(--foreground)]">Seçilen 4 Girdi:</strong> Alkol, Uçucu Asitlik, pH, Yoğunluk</div>
+              <div><strong class="text-[var(--foreground)]">Hedef Çıktı:</strong> Kalite Puanı (0–10 · Ort: 5,82)</div>
+            </div>
+          </div>
+
+          <!-- Correlation Visual -->
+          <div class="sm:col-span-7 p-5 rounded-xl border border-[var(--border)] space-y-4">
+            <div class="text-xs font-semibold">Kalite ile Korelasyon ve Önolojik Rol</div>
+            <div class="space-y-3 text-xs">
+              <div class="space-y-1">
+                <div class="flex justify-between"><span>Alkol Oranı (%8,0–14,9)</span><span class="font-mono font-semibold" style="color:var(--sage);">r = +0,444</span></div>
+                <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:88%; background:var(--sage);"></div></div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between"><span>Yoğunluk (0,987–1,039 g/cm³)</span><span class="font-mono font-semibold wine-text">r = −0,306</span></div>
+                <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full rounded-full wine-bg" style="width:62%;"></div></div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between"><span>Uçucu Asitlik (0,08–1,58 g/dm³)</span><span class="font-mono font-semibold wine-text">r = −0,266 (Kırmızı: −0,391)</span></div>
+                <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full rounded-full wine-bg" style="width:76%;"></div></div>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between"><span>pH Değeri (2,72–4,01 · İdeal: 3,1–3,35)</span><span class="font-mono font-semibold" style="color:var(--amber);">Doğrusal olmayan denge</span></div>
+                <div class="h-2 rounded-full bg-[var(--border)] overflow-hidden"><div class="h-full rounded-full" style="width:45%; background:var(--amber);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 4: MAMDANİ MİMARİ AKIŞI                                   -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-8" data-title="Mamdani Çıkarım Mimarisi">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">03 · Sistem Mimarisi</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Mamdani Bulanık Çıkarım Süreci</h2>
+        </div>
+
+        <!-- Clean Horizontal Architecture Diagram -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2 relative">
+            <div class="text-xs font-mono wine-text font-bold">ADIM 1</div>
+            <div class="text-sm font-semibold">Bulanıklaştırma</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              4 keskin kimyasal ölçüm yamuk ve üçgen üyelik fonksiyonlarıyla μ ∈ [0,1] derecelerine çevrilir.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="text-xs font-mono wine-text font-bold">ADIM 2</div>
+            <div class="text-sm font-semibold">Kural Değerlendirme</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              30 EĞER–İSE kuralında VE bağlacı <strong>MIN</strong> operatörü ile hesaplanarak tetiklenme gücü α bulunur.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="text-xs font-mono wine-text font-bold">ADIM 3</div>
+            <div class="text-sm font-semibold">Çıkarım &amp; Birleştirme</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              Her çıktı kümesi α seviyesinden kesilir (<strong>MIN</strong>) ve tüm aktif kurallar <strong>MAX</strong> ile birleştirilir.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] wine-soft-bg space-y-2">
+            <div class="text-xs font-mono wine-text font-bold">ADIM 4</div>
+            <div class="text-sm font-semibold">Durulaştırma (COG)</div>
+            <p class="text-xs text-[var(--foreground)] opacity-90 leading-relaxed">
+              Birleşik alanın ağırlık merkezi alınarak 0–10 arası tek bir keskin kalite puanı (y*) üretilir.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <span class="text-[var(--muted-foreground)]">Ağırlık Merkezi (Centroid) Formülü:</span>
+          <span class="font-mono text-sm font-semibold tracking-tight">
+            y* = [ ∫ y · μ_birleşik(y) dy ] / [ ∫ μ_birleşik(y) dy ]
+          </span>
+          <span class="text-[var(--muted-foreground)]">401 nokta · Δy = 0,025</span>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 5: GİRDİ ÜYELİK FONKSİYONLARI                             -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-6" data-title="Girdi Üyelik Fonksiyonları">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">04 · Bulanıklaştırma</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Girdi Değişkenleri ve Üyelik Fonksiyonları</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <!-- Alcohol -->
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="flex justify-between font-semibold">
+              <span>Alkol Oranı (% hacim)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">[8,0 – 15,0]</span>
+            </div>
+            <svg viewBox="0 0 300 72" class="w-full h-16">
+              <line x1="10" y1="62" x2="290" y2="62" stroke="currentColor" stroke-opacity="0.2" />
+              <polyline points="10,12 66,12 106,62" fill="rgba(158,42,43,0.12)" stroke="#9E2A2B" stroke-width="2" />
+              <polyline points="74,62 114,12 158,62" fill="rgba(183,121,31,0.12)" stroke="#B7791F" stroke-width="2" />
+              <polyline points="130,62 178,12 290,12" fill="rgba(45,106,79,0.12)" stroke="#2D6A4F" stroke-width="2" />
+            </svg>
+            <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+              <span>Düşük ≤ 10,4</span><span>Orta: 10,6</span><span>Yüksek ≥ 11,0</span>
+            </div>
+          </div>
+
+          <!-- Volatile Acidity -->
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="flex justify-between font-semibold">
+              <span>Uçucu Asitlik (g/dm³)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">[0,08 – 1,60]</span>
+            </div>
+            <svg viewBox="0 0 300 72" class="w-full h-16">
+              <line x1="10" y1="62" x2="290" y2="62" stroke="currentColor" stroke-opacity="0.2" />
+              <polyline points="10,12 42,12 73,62" fill="rgba(45,106,79,0.12)" stroke="#2D6A4F" stroke-width="2" />
+              <polyline points="50,62 91,12 139,62" fill="rgba(183,121,31,0.12)" stroke="#B7791F" stroke-width="2" />
+              <polyline points="120,62 157,12 290,12" fill="rgba(158,42,43,0.12)" stroke="#9E2A2B" stroke-width="2" />
+            </svg>
+            <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+              <span>Düşük ≤ 0,42</span><span>Orta: 0,52</span><span>Yüksek ≥ 0,68</span>
+            </div>
+          </div>
+
+          <!-- pH -->
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="flex justify-between font-semibold">
+              <span>pH Değeri</span>
+              <span class="font-mono text-[var(--muted-foreground)]">[2,70 – 4,05]</span>
+            </div>
+            <svg viewBox="0 0 300 72" class="w-full h-16">
+              <line x1="10" y1="62" x2="290" y2="62" stroke="currentColor" stroke-opacity="0.2" />
+              <polyline points="10,12 68,12 103,62" fill="rgba(158,42,43,0.12)" stroke="#9E2A2B" stroke-width="2" />
+              <polyline points="82,62 118,12 155,62" fill="rgba(45,106,79,0.12)" stroke="#2D6A4F" stroke-width="2" />
+              <polyline points="134,62 172,12 290,12" fill="rgba(183,121,31,0.12)" stroke="#B7791F" stroke-width="2" />
+            </svg>
+            <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+              <span>Düşük ≤ 3,15</span><span>Orta: 3,22</span><span>Yüksek ≥ 3,30</span>
+            </div>
+          </div>
+
+          <!-- Density -->
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="flex justify-between font-semibold">
+              <span>Yoğunluk (g/cm³)</span>
+              <span class="font-mono text-[var(--muted-foreground)]">[0,987 – 1,005]</span>
+            </div>
+            <svg viewBox="0 0 300 72" class="w-full h-16">
+              <line x1="10" y1="62" x2="290" y2="62" stroke="currentColor" stroke-opacity="0.2" />
+              <polyline points="10,12 81,12 122,62" fill="rgba(45,106,79,0.12)" stroke="#2D6A4F" stroke-width="2" />
+              <polyline points="94,62 142,12 193,62" fill="rgba(183,121,31,0.12)" stroke="#B7791F" stroke-width="2" />
+              <polyline points="173,62 206,12 290,12" fill="rgba(158,42,43,0.12)" stroke="#9E2A2B" stroke-width="2" />
+            </svg>
+            <div class="flex justify-between text-[var(--muted-foreground)] font-mono">
+              <span>Düşük ≤ 0,9942</span><span>Orta: 0,9955</span><span>Yüksek ≥ 0,9975</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 6: ÇIKTI KÜMELERİ VE KURAL TABANI                         -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-6" data-title="Çıktı ve Kural Tabanı">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">05 · Çıktı &amp; Bilgi Tabanı</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">4 Kalite Sınıfı ve 30 Uzman Kuralı</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+          <div class="sm:col-span-5 p-4 rounded-xl border border-[var(--border)] space-y-3">
+            <div class="text-xs font-semibold">Çıktı Üyelik Fonksiyonları (0–10)</div>
+            <svg viewBox="0 0 320 110" class="w-full h-28">
+              <line x1="10" y1="92" x2="310" y2="92" stroke="currentColor" stroke-opacity="0.2" />
+              <polygon points="85,92 130,18 166,92" fill="rgba(158,42,43,0.16)" stroke="#9E2A2B" stroke-width="2" />
+              <polygon points="148,92 178,18 205,92" fill="rgba(183,121,31,0.16)" stroke="#B7791F" stroke-width="2" />
+              <polygon points="187,92 214,18 241,92" fill="rgba(45,106,79,0.16)" stroke="#2D6A4F" stroke-width="2" />
+              <polygon points="226,92 250,18 280,18 310,92" fill="rgba(29,78,137,0.16)" stroke="#1D4E89" stroke-width="2" />
+              <text x="115" y="106" font-size="10" fill="currentColor" opacity="0.7">4</text>
+              <text x="172" y="106" font-size="10" fill="currentColor" opacity="0.7">5.6</text>
+              <text x="208" y="106" font-size="10" fill="currentColor" opacity="0.7">6.8</text>
+              <text x="256" y="106" font-size="10" fill="currentColor" opacity="0.7">8.5</text>
+            </svg>
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <span><strong style="color:#9E2A2B;">●</strong> Düşük (&lt; 4,75)</span>
+              <span><strong style="color:#B7791F;">●</strong> Orta (4,75–6,25)</span>
+              <span><strong style="color:#2D6A4F;">●</strong> İyi (6,25–7,50)</span>
+              <span><strong style="color:#1D4E89;">●</strong> Çok İyi (≥ 7,50)</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed pt-1">
+              27 temel kombinasyon (3³) %100 kapsamayı garanti eder; 3 pH kuralı dengeyi pekiştirir.
+            </p>
+          </div>
+
+          <div class="sm:col-span-7 overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2">No</th>
+                  <th class="py-2 pr-2">EĞER (Öncül Koşullar)</th>
+                  <th class="py-2">İSE (Kalite)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr><td class="py-2 font-mono">K01</td><td class="py-2 pr-2">Alkol=Yüksek VE UA=Düşük VE Yoğ.=Düşük</td><td class="py-2 font-semibold" style="color:#1D4E89;">Çok İyi</td></tr>
+                <tr><td class="py-2 font-mono">K10</td><td class="py-2 pr-2">Alkol=Orta VE UA=Düşük VE Yoğ.=Düşük</td><td class="py-2 font-semibold" style="color:#2D6A4F;">İyi</td></tr>
+                <tr><td class="py-2 font-mono">K14</td><td class="py-2 pr-2">Alkol=Orta VE UA=Orta VE Yoğ.=Orta</td><td class="py-2 font-semibold" style="color:#B7791F;">Orta</td></tr>
+                <tr><td class="py-2 font-mono">K27</td><td class="py-2 pr-2">Alkol=Düşük VE UA=Yüksek VE Yoğ.=Yüksek</td><td class="py-2 font-semibold" style="color:#9E2A2B;">Düşük</td></tr>
+                <tr><td class="py-2 font-mono">K28</td><td class="py-2 pr-2">Alkol=Yüksek VE UA=Düşük VE pH=Orta</td><td class="py-2 font-semibold" style="color:#1D4E89;">Çok İyi</td></tr>
+                <tr><td class="py-2 font-mono">K30</td><td class="py-2 pr-2">Alkol=Düşük VE UA=Yüksek VE pH=Yüksek</td><td class="py-2 font-semibold" style="color:#9E2A2B;">Düşük</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 7: ADIM ADIM ÖRNEK HESAPLAMA                              -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-7" data-title="Adım Adım Örnek Hesaplama">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">06 · Çalışma Örneği</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Bir Şarabın Adım Adım Değerlendirilmesi</h2>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[var(--border)] flex flex-wrap justify-between gap-3 text-xs font-mono">
+          <span>Alkol = <strong>10,9 %</strong></span>
+          <span>Uçucu Asitlik = <strong>0,25 g/dm³</strong></span>
+          <span>pH = <strong>3,18</strong></span>
+          <span>Yoğunluk = <strong>0,9924 g/cm³</strong></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="font-semibold">1. Üyelik Dereceleri</div>
+            <ul class="space-y-1 text-[var(--muted-foreground)] font-mono">
+              <li>μ_Orta(Alkol) = 0,73</li>
+              <li>μ_Düşük(UA) = 1,00</li>
+              <li>μ_Orta(pH) = 0,76</li>
+              <li>μ_Düşük(Yoğ.) = 0,69</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-2">
+            <div class="font-semibold">2. Tetiklenen Kurallar</div>
+            <ul class="space-y-1 text-[var(--muted-foreground)]">
+              <li><strong class="font-mono text-[var(--foreground)]">K29</strong> (Orta Alkol, Düşük UA, Orta pH) → <strong>İyi</strong> (α = 0,73)</li>
+              <li><strong class="font-mono text-[var(--foreground)]">K10</strong> (Orta Alkol, Düşük UA, Düşük Yoğ.) → <strong>İyi</strong> (α = 0,69)</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] wine-soft-bg space-y-2">
+            <div class="font-semibold wine-text">3. Durulaştırma Sonucu</div>
+            <div class="text-3xl font-bold font-mono tabular-nums pt-1">6,80 <span class="text-sm font-normal">/ 10</span></div>
+            <div class="inline-block px-2.5 py-0.5 rounded-full text-white font-semibold" style="background:#2D6A4F;">Sınıf: İyi</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 8: DENEYSEL BULGULAR                                      -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-7" data-title="Deneysel Bulgular">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">07 · Deneysel Değerlendirme</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">6.497 Gerçek Örnek Üzerinde Performans</h2>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl border border-[var(--border)]">
+            <div class="text-2xl font-bold font-mono tabular-nums wine-text">%100</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Kural Kapsaması</div>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)]">
+            <div class="text-2xl font-bold font-mono tabular-nums">0,711</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Kırmızı Şarap MAE</div>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)]">
+            <div class="text-2xl font-bold font-mono tabular-nums">%78,3</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Kırmızı T ≤ 1,0 Doğr.</div>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)]">
+            <div class="text-2xl font-bold font-mono tabular-nums">0,484</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Kırmızı Pearson r</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-3">Alt Küme</th>
+                <th class="py-2 px-2 text-center">n</th>
+                <th class="py-2 px-2 text-center">MAE</th>
+                <th class="py-2 px-2 text-center">RMSE</th>
+                <th class="py-2 px-2 text-center">Pearson r</th>
+                <th class="py-2 px-2 text-center">T ≤ 0,5</th>
+                <th class="py-2 px-2 text-center">T ≤ 1,0</th>
+                <th class="py-2 pl-2 text-center">4-Sınıf Doğr.</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)] font-mono tabular-nums">
+              <tr>
+                <td class="py-2.5 pr-3 font-sans font-medium">Kırmızı Şarap</td>
+                <td class="py-2.5 px-2 text-center">1.599</td>
+                <td class="py-2.5 px-2 text-center font-semibold">0,711</td>
+                <td class="py-2.5 px-2 text-center">0,873</td>
+                <td class="py-2.5 px-2 text-center font-semibold">0,484</td>
+                <td class="py-2.5 px-2 text-center">%36,84</td>
+                <td class="py-2.5 px-2 text-center font-semibold">%78,30</td>
+                <td class="py-2.5 pl-2 text-center font-semibold">%68,86</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-3 font-sans font-medium">Beyaz Şarap</td>
+                <td class="py-2.5 px-2 text-center">4.898</td>
+                <td class="py-2.5 px-2 text-center">0,978</td>
+                <td class="py-2.5 px-2 text-center">1,252</td>
+                <td class="py-2.5 px-2 text-center">0,415</td>
+                <td class="py-2.5 px-2 text-center">%31,42</td>
+                <td class="py-2.5 px-2 text-center">%63,03</td>
+                <td class="py-2.5 pl-2 text-center">%55,06</td>
+              </tr>
+              <tr class="wine-soft-bg">
+                <td class="py-2.5 pr-3 font-sans font-semibold">Birleşik Veri Seti</td>
+                <td class="py-2.5 px-2 text-center font-semibold">6.497</td>
+                <td class="py-2.5 px-2 text-center font-semibold">0,912</td>
+                <td class="py-2.5 px-2 text-center font-semibold">1,170</td>
+                <td class="py-2.5 px-2 text-center font-semibold">0,441</td>
+                <td class="py-2.5 px-2 text-center font-semibold">%32,75</td>
+                <td class="py-2.5 px-2 text-center font-semibold">%66,78</td>
+                <td class="py-2.5 pl-2 text-center font-semibold">%58,46</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 9: SENARYO TESTLERİ VE MONOTONLUK                         -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-6" data-title="Senaryo Testleri">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">08 · Doğrulama</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Dört Temsili Şarap Senaryosu ve Monotonluk</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-semibold">Kusurlu Kırmızı Şarap</div>
+              <div class="font-mono text-[var(--muted-foreground)]">Alkol 9,1 · UA 0,92 · pH 3,55 · Yoğ. 0,9994</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-bold font-mono" style="color:#9E2A2B;">3,90</div>
+              <div class="font-semibold" style="color:#9E2A2B;">Düşük</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-semibold">Standart Sofra Şarabı</div>
+              <div class="font-mono text-[var(--muted-foreground)]">Alkol 10,1 · UA 0,50 · pH 3,28 · Yoğ. 0,9958</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-bold font-mono" style="color:#B7791F;">5,56</div>
+              <div class="font-semibold" style="color:#B7791F;">Orta</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-semibold">Dengeli Beyaz Şarap</div>
+              <div class="font-mono text-[var(--muted-foreground)]">Alkol 10,9 · UA 0,25 · pH 3,18 · Yoğ. 0,9924</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-bold font-mono" style="color:#2D6A4F;">6,80</div>
+              <div class="font-semibold" style="color:#2D6A4F;">İyi</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-[var(--border)] flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-semibold">Rezerv Kalite Şarap</div>
+              <div class="font-mono text-[var(--muted-foreground)]">Alkol 12,9 · UA 0,20 · pH 3,22 · Yoğ. 0,9908</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg font-bold font-mono" style="color:#1D4E89;">8,56</div>
+              <div class="font-semibold" style="color:#1D4E89;">Çok İyi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <strong class="text-[var(--foreground)]">Kırmızı Şarap Monotonluk Kanıtı (n = 1.599):</strong>
+          Gerçek puan arttıkça ortalama Mamdani tahmini tutarlı biçimde yükselmektedir:
+          <span class="font-mono text-[var(--foreground)]">Q3: 4,41 → Q4: 5,07 → Q5: 5,37 → Q6: 5,86 → Q7: 6,61 → Q8: 6,75</span>.
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 10: CANLI DEMO                                            -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-center space-y-7" data-title="Etkileşimli Canlı Demo">
+        <div class="space-y-1.5">
+          <div class="text-xs uppercase tracking-widest wine-text font-semibold">09 · Uygulama</div>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Canlı Etkileşimli Demo Arayüzü</h2>
+        </div>
+
+        <p class="text-sm text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
+          Python motoruyla matematiksel olarak birebir özdeş tarayıcı tabanlı Mamdani demo uygulaması geliştirilmiştir. Sunum sırasında aşağıdaki akış canlı olarak gösterilebilir:
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-1.5">
+            <div class="font-semibold">1. Anlık Kaydırıcı Kontrolü</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Alkol, uçucu asitlik, pH ve yoğunluk değiştirildikçe üyelik fonksiyonlarındaki dikey imleç ve μ değerleri anlık güncellenir.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-1.5">
+            <div class="font-semibold">2. Şeffaf Kural İzleyici</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Hangi IF–THEN kurallarının hangi α gücüyle devreye girdiği ve önolojik gerekçesi canlı olarak listelenir.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl border border-[var(--border)] space-y-1.5">
+            <div class="font-semibold">3. COG Grafiği &amp; UCI Testi</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Birleştirilmiş bulanık alan ve ağırlık merkezi çizgisi izlenir; tek tıkla gerçek UCI şarap kayıtlarıyla karşılaştırma yapılır.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- SLIDE 11: SONUÇ VE ÖNERİLER                                     -->
+      <!-- =============================================================== -->
+      <section class="slide flex-col justify-between min-h-[440px]" data-title="Sonuç ve Öneriler">
+        <div class="space-y-6 my-auto">
+          <div class="space-y-1.5">
+            <div class="text-xs uppercase tracking-widest wine-text font-semibold">10 · Sonuç</div>
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">Temel Çıkarımlar ve Gelecek Çalışmalar</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+            <div class="space-y-2.5">
+              <div class="text-sm font-semibold">Elde Edilen Kazanımlar</div>
+              <ul class="space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+                <li>• Sıfır makine öğrenmesi eğitimiyle yalnızca 4 girdi ve 30 uzman kuralı üzerinden yüksek açıklanabilirlik sağlandı.</li>
+                <li>• Kırmızı şarapta <strong>%78,3 (T ≤ 1,0)</strong> doğruluk ve <strong>r = 0,484</strong> korelasyon elde edildi.</li>
+                <li>• Üreticiye kalite puanının yanında kararın kimyasal nedenini gösteren şeffaf karar destek sistemi sunuldu.</li>
+              </ul>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-sm font-semibold">Gelecek Çalışma Önerileri</div>
+              <ul class="space-y-2 text-[var(--muted-foreground)] leading-relaxed">
+                <li>• Kırmızı ve beyaz şaraplar için ayrı kalibre edilmiş üyelik fonksiyonları tasarlanması.</li>
+                <li>• Sülfatlar ve serbest SO₂ özelliklerinin hiyerarşik bulanık sistemle modele dahil edilmesi.</li>
+                <li>• Genetik Algoritma / ANFIS ile açıklanabilirliği koruyan hibrit parametre optimizasyonu.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold">Dinlediğiniz için teşekkürler. Sorularınızı alabilirim.</span>
+          <span class="text-[var(--muted-foreground)]">Kaynak: archive.ics.uci.edu/dataset/186/wine+quality</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Minimal Controls -->
+  <footer class="w-full max-w-5xl mx-auto px-5 sm:px-8 pb-5 pt-2 flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+    <span class="hidden sm:inline">Gezinme: ← / → ok tuşları veya Boşluk</span>
+    <div class="flex items-center gap-2 ml-auto">
+      <button id="btn-prev" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] disabled:opacity-40 transition cursor-pointer">
+        ← Önceki
+      </button>
+      <button id="btn-next" class="px-3.5 py-1.5 rounded-lg wine-bg text-white hover:opacity-90 disabled:opacity-40 transition cursor-pointer font-medium">
+        Sonraki →
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("slide-counter");
+    const progress = document.getElementById("progress-bar");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const drawer = document.getElementById("toc-drawer");
+    const tocList = document.getElementById("toc-list");
+    let current = 0;
+
+    function buildToc() {
+      tocList.innerHTML = slides.map((s, idx) => `
+        <button data-idx="${idx}" class="toc-item w-full text-left px-3 py-2 rounded-lg hover:bg-[var(--secondary)] transition flex items-center gap-2.5 cursor-pointer ${idx === current ? 'bg-[var(--secondary)] font-semibold' : ''}">
+          <span class="font-mono text-[var(--muted-foreground)]">${String(idx + 1).padStart(2, "0")}</span>
+          <span>${s.dataset.title}</span>
+        </button>`).join("");
+      tocList.querySelectorAll(".toc-item").forEach(b => {
+        b.addEventListener("click", () => {
+          goTo(parseInt(b.dataset.idx, 10));
+          drawer.classList.add("hidden");
+        });
+      });
+    }
+
+    function goTo(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === slides.length - 1;
+      buildToc();
+    }
+
+    btnPrev.addEventListener("click", () => goTo(current - 1));
+    btnNext.addEventListener("click", () => goTo(current + 1));
+    document.getElementById("btn-toc").addEventListener("click", () => drawer.classList.remove("hidden"));
+    document.getElementById("btn-toc-close").addEventListener("click", () => drawer.classList.add("hidden"));
+    drawer.addEventListener("click", e => { if (e.target === drawer) drawer.classList.add("hidden"); });
+
+    document.getElementById("btn-fs").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); goTo(current + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goTo(current - 1); }
+      else if (e.key === "Home") goTo(0);
+      else if (e.key === "End") goTo(slides.length - 1);
+      else if (e.key === "Escape") drawer.classList.add("hidden");
+      else if (e.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+    });
+
+    goTo(0);
+  </script>
+</body>
+</html>
